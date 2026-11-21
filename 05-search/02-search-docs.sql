@@ -35,7 +35,7 @@ SELECT PARSE_JSON(
       'search_docs',
       '{
          "query": "technology",
-         "columns": ["DOCUMENT_CONTENTS", "LIKES"],
+         "columns": ["CONTENTS", "LIKES"],
          "filter": {"@eq": {"REGION": "US"}},
          "limit": 5
       }'
@@ -47,7 +47,7 @@ SELECT PARSE_JSON(
       'search_docs',
       '{
          "query": "business",
-         "columns": ["DOCUMENT_CONTENTS", "LIKES", "COMMENTS"],
+         "columns": ["CONTENTS", "LIKES", "COMMENTS"],
          "filter": {"@and": [
            {"@gte": {"LIKES": 50}},
            {"@lte": {"COMMENTS": 50}}
@@ -62,7 +62,7 @@ SELECT PARSE_JSON(
       'search_docs',
       '{
          "query": "technology",
-         "columns": ["DOCUMENT_CONTENTS", "LIKES", "COMMENTS"],
+         "columns": ["CONTENTS", "LIKES", "COMMENTS"],
          "scoring_config": {
            "functions": {
              "numeric_boosts": [
@@ -76,16 +76,19 @@ SELECT PARSE_JSON(
 )['results'] as results;
 
 SELECT PARSE_JSON(
-  SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
-      'search_docs',
+   SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
+      '<my service>',
       '{
          "query": "technology",
-         "columns": ["DOCUMENT_CONTENTS", "LAST_MODIFIED_TIMESTAMP"],
+         "columns": ["CONTENTS", "LAST_MODIFIED"],
          "scoring_config": {
            "functions": {
-             "time_decays": [
-               {"column": "LAST_MODIFIED_TIMESTAMP", "weight": 1, "limit_hours": 240, "now": "2024-04-23T00:00:00.000-08:00"}
-             ]
+             "time_decays": [{
+                  "column": "LAST_MODIFIED",
+                  "weight": 1,
+                  "limit_hours": 240,
+                  "now": "2024-04-23T00:00:00.000-08:00"
+             }]
            }
          }
       }'
@@ -97,10 +100,8 @@ SELECT PARSE_JSON(
       'search_docs',
       '{
          "query": "technology",
-         "columns": ["DOCUMENT_CONTENTS", "LAST_MODIFIED_TIMESTAMP"],
-         "scoring_config": {
-           "reranker": "none"
-         }
+         "columns": ["CONTENTS", "LAST_MODIFIED"],
+         "scoring_config": {"reranker": "none"}
       }'
   )
 )['results'] as results;

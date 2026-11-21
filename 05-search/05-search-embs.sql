@@ -24,11 +24,11 @@ FROM TABLE(FLATTEN(PARSE_JSON(
         'search_docsembs',
         '{
             "multi_index_query": {
-                "embs": [ {"vector": [1, 1, 1] } ],
-                "docs": [ {"text": "IT"} ]
-          },
-          "columns": ["docs"],
-          "limit": 2
+                "docs": [{"text": "IT"}],
+                "embs": [{"vector": [1, 1, 1]}]
+            },
+            "columns": ["docs"],
+            "limit": 2
         }'
     )
 )['results']));
