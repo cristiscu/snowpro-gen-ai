@@ -56,82 +56,29 @@ SELECT value['name']::text as name,
     value['descr']::text as descr
 FROM TABLE(FLATTEN(PARSE_JSON(
     SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
-        'search_dir',
-        '{
-          "multi_index_query": {"descr": [{"text": "refurbished components for PCs"}]},
-          "columns": ["name", "address", "descr"],
-          "limit": 5
-        }'
-    )
-)['results']));
-
-SELECT value['name']::text as name,
-    value['address']::text as address,
-    value['descr']::text as descr
-FROM TABLE(FLATTEN(PARSE_JSON(
-    SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
-        'search_dir',
+        'search_inventory4',
         '{
             "multi_index_query": {
-                "name": [{"text": "sparkle"}],
-                "descr": [{"text": "clothing washing"}]
-            },
-            "scoring_config": {
-                "weights": {
-                    "texts": 1,
-                    "vectors": 4,
-                    "reranker": 1
-                }
-            },
-          "columns": ["name", "address", "descr"],
-          "limit": 2
-        }'
-    )
-)['results']));
-
-SELECT value['name']::text as name,
-    value['address']::text as address,
-    value['descr']::text as descr
-FROM TABLE(FLATTEN(PARSE_JSON(
-    SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
-        'search_dir',
-        '{
-            "multi_index_query": {
-                "name":     [ {"text": "circuit"} ],
-                "address":  [ {"text": "circuit"} ],
-                "descr":    [ {"text": "circuit"} ]
-            },
-            "scoring_config": {
-                "functions": {
-                    "text_boosts": [
-                        {"column":"name", "weight": 2}, 
-                        {"column":"address", "weight": 1}
-                    ]
-                }
+                "descr": [{"text": "product made for mobile users"}]
             },
             "columns": ["name", "address", "descr"],
-            "limit": 3
+            "limit": 5
         }'
     )
 )['results']));
 
-CREATE OR REPLACE CORTEX SEARCH SERVICE search_docs_embs
-    TEXT INDEXES (docs)
-    VECTOR INDEXES (embs)
-    WAREHOUSE = compute_wh
-    TARGET_LAG = '1 minute'
-AS SELECT * FROM docs_embs;
-
-SELECT value['docs']::text as docs
+SELECT value['name']::text as name,
+    value['address']::text as address,
+    value['descr']::text as descr
 FROM TABLE(FLATTEN(PARSE_JSON(
     SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
-        'search_docsembs',
+        'search_inventory4',
         '{
             "multi_index_query": {
-                "docs": [{"text": "IT"}],
-                "embs": [{"vector": [1, 1, 1]}]
+                "name": [{"text": "pro"}],
+                "descr": [{"text": "laptop"}]
             },
-            "columns": ["docs"],
+            "columns": ["name", "address", "descr"],
             "limit": 2
         }'
     )
