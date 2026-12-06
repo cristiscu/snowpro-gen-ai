@@ -42,4 +42,4 @@ SELECT AI_SIMILARITY('reported problems', 'several navigation problems,');
 -- AI_COMPLETE with returned closest embedding
 SELECT AI_COMPLETE('mistral-7b',
     'There have been some problems reported by my customers at Here We Go? '
-    || 'several navigation problems,');
+    || 'several navigation problems,')::STRING AS resp;

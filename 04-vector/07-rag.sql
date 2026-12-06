@@ -32,4 +32,4 @@ LIMIT 1;
 -- AI_COMPLETE with returned closest embedding
 SELECT AI_COMPLETE('mistral-7b',
     'There have been some problems reported by my customers at Here We Go? '
-    || 'plusieurs problèmes de');
+    || 'plusieurs problèmes de')::STRING as resp;

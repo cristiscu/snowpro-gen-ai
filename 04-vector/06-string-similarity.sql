@@ -13,7 +13,7 @@ SELECT JAROWINKLER_SIMILARITY(
 
 SELECT JAROWINKLER_SIMILARITY(
     'This is a wonderful day indeed!',
-    'This is wonderful day indeed!') AS sim;
+    'That is a wonderful day indeed!') AS sim;
 
 -- number of character changes --> Levenshtein distance
 SELECT EDITDISTANCE(
@@ -23,13 +23,13 @@ SELECT EDITDISTANCE(
 
 SELECT EDITDISTANCE(
     'This is a wonderful day indeed!',
-    'This is a wonderful day indeed!') AS dist;
+    'That is a wonderful day indeed!') AS dist;
 
 -- phonetic string representation
 SELECT
-    SOUNDEX('This is a wonderful day indeed!) AS sound1,
-    SOUNDEX('That is a wonderful day indeed!) AS sound2;
+    SOUNDEX('This is a wonderful day indeed!') AS sound1,
+    SOUNDEX('That is a wonderful day indeed!') AS sound2;
 
 SELECT JAROWINKLER_SIMILARITY(
     SOUNDEX('This is a wonderful day indeed!'),
-    SOUNDEX('That is a wonderful day indeed!)) AS sim;
+    SOUNDEX('That is a wonderful day indeed!')) AS sim;
