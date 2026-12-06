@@ -1,4 +1,5 @@
--- Cortex Search services for an inventory table
+-- Evolution of Text Search in Snowflake
+-- https://cristian-70480.medium.com/evolution-of-text-search-in-snowflake-f17072f84ac9
 use test.public;
 
 CREATE OR REPLACE TABLE inventory (
@@ -28,15 +29,63 @@ INSERT INTO inventory VALUES
 
 -- =================================================================
 
+-- exact match on structured text data (but still check case sensitivity!)
 SELECT name, description
 FROM inventory
-WHERE description LIKE '%mobile%'; -- product made for mobile users
+WHERE category = 'laptop';
 
-ALTER TABLE lines ADD SEARCH OPTIMIZATION ON FULL_TEXT(description);
+-- exact match with wildcards/string functions (ILIKE for case insensitive!)
 SELECT name, description
 FROM inventory
-WHERE SEARCH(description, 'mobile'); -- product made for mobile users
+WHERE description LIKE '%MOBILE%';
 
+SELECT name, description
+FROM inventory
+WHERE CONTAINS(description, 'mobile');
+
+-- token-based SEARCH
+SELECT name, description
+FROM inventory
+WHERE SEARCH(description, 'mobile');
+
+-- full-text secondary index (through SOS)
+ALTER TABLE inventory ADD SEARCH OPTIMIZATION ON FULL_TEXT(description);
+
+-- regular table index (but only for hybrid tables)
+CREATE INDEX idx_1 ON inventory(description); 
+
+-- with Jaro-Winkler similarity (fuzzy lexical matches)
+SELECT name, description, 
+    JAROWINKLER_SIMILARITY('product made for mobile users', description) AS sim
+FROM inventory
+ORDER BY sim DESC
+LIMIT 1;
+
+-- with AI_SIMILARITY (semantic matching)
+SELECT name, description, 
+    AI_SIMILARITY('product made for mobile users', description) AS sim
+FROM inventory
+ORDER BY sim DESC
+LIMIT 1;
+
+-- with vector-based similarity (but no chuncks!)
+WITH cte AS (
+    SELECT AI_EMBED('voyage-multilingual-2', 'product made for mobile users') emb)
+SELECT name, description, 
+    VECTOR_COSINE_SIMILARITY(emb, AI_EMBED('voyage-multilingual-2', description)) AS sim
+FROM inventory, cte
+ORDER BY sim DESC
+LIMIT 1;
+
+-- with AI_FILTER (semantic matches)
 SELECT name, description
 FROM inventory
 WHERE AI_FILTER(PROMPT('product made for mobile users {0}', description));
+
+-- with AI_COMPLETE
+SELECT name, description
+FROM inventory
+WHERE AI_COMPLETE('claude-sonnet-5', 
+    'Respond with ONLY the word YES or NO. Does this description relates to a '
+    || 'product made for mobile users? ' || description) = 'YES';
+

@@ -2,6 +2,7 @@
 use test.public;
 
 SELECT * FROM raw_store_more;
+
 CREATE OR REPLACE CORTEX SEARCH SERVICE search_rag
     ON contents
     ATTRIBUTES category
