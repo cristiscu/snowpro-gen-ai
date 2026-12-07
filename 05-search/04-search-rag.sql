@@ -1,4 +1,5 @@
 -- RAG Architecture with Cortex Search
+-- https://www.snowflake.com/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/
 use test.public;
 
 WITH search AS (
