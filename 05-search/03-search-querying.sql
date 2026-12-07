@@ -1,4 +1,4 @@
--- Cortex Search services for an inventory table
+-- Cortex Search Querying
 use test.public;
 
 SELECT * FROM inventory;
@@ -11,7 +11,7 @@ AS SELECT * FROM inventory;
 
 SELECT SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
     'search_inventory1',
-    '{ "query": "product made for mobile users", }'
+    '{ "query": "product made for mobile users" }'
 ) AS json;
 
 SELECT value
@@ -29,7 +29,22 @@ FROM TABLE(FLATTEN(PARSE_JSON(SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
     }'
 ))['results']))
 WHERE value:"@scores".text_match > 0
-LIMIT 10;
+ORDER BY value:"@scores".cosine_similarity DESC
+LIMIT 1;
+/*
+{
+  "@scores": {
+    "cosine_similarity": 0.40468884,
+    "reranker_score": -8.518095,
+    "text_match": 0.05765982
+  },
+  "category": "Laptop",
+  "created": "2025-01-15",
+  "description": "Compact 14-inch model with X7 processor. Lightweight 1.2kg design perfect for mobile workers.",
+  "name": "CloudBook Pro 14 X7",
+  "price": "2488"
+}
+*/
 
 SELECT value, value:name::STRING, value:description::STRING
 FROM TABLE(FLATTEN(PARSE_JSON(SNOWFLAKE.CORTEX.SEARCH_PREVIEW(

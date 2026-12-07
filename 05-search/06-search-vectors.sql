@@ -1,14 +1,14 @@
--- Cortex Search services for an inventory table
+-- Cortex Multi-Index & Vector Search
 use test.public;
 
 SELECT * FROM raw_store_more;
 
 CREATE OR REPLACE CORTEX SEARCH SERVICE search_rag
-    ON contents
+    ON content
     ATTRIBUTES category
     WAREHOUSE = COMPUTE_WH
     TARGET_LAG = '1 minute'
-AS SELECT contents, category FROM raw_store_more;
+AS SELECT content, category FROM raw_store_more;
 
 SELECT * FROM vector_store_more;
 CREATE OR REPLACE CORTEX SEARCH SERVICE search_rag
@@ -43,42 +43,41 @@ AS SELECT i.code, name, category, price,
     LEFT JOIN inventory_embeddings e ON i.code = e.code;
 
 CREATE OR REPLACE CORTEX SEARCH SERVICE search_inventory4
-    VECTOR INDEXES description (model='voyage-multilingual-2')
     TEXT INDEXES code, name
+    VECTOR INDEXES description (model='voyage-multilingual-2')
     ATTRIBUTES category, price, created
-    PRIMARY KEY (code)
     WAREHOUSE = compute_wh
     TARGET_LAG = '1 hour'
 AS SELECT * FROM inventory;
 
 SELECT value['name']::text as name,
-    value['address']::text as address,
-    value['descr']::text as descr
+    value['category']::text as category,
+    value['description']::text as description
 FROM TABLE(FLATTEN(PARSE_JSON(
     SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
         'search_inventory4',
         '{
             "multi_index_query": {
-                "descr": [{"text": "product made for mobile users"}]
+                "description": [{"text": "product made for mobile users"}]
             },
-            "columns": ["name", "address", "descr"],
+            "columns": ["name", "category", "description"],
             "limit": 5
         }'
     )
 )['results']));
 
 SELECT value['name']::text as name,
-    value['address']::text as address,
-    value['descr']::text as descr
+    value['category']::text as category,
+    value['description']::text as description
 FROM TABLE(FLATTEN(PARSE_JSON(
     SNOWFLAKE.CORTEX.SEARCH_PREVIEW(
         'search_inventory4',
         '{
             "multi_index_query": {
                 "name": [{"text": "pro"}],
-                "descr": [{"text": "laptop"}]
+                "description": [{"text": "laptop"}]
             },
-            "columns": ["name", "address", "descr"],
+            "columns": ["name", "category", "description"],
             "limit": 2
         }'
     )

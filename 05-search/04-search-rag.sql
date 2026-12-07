@@ -1,4 +1,4 @@
--- Cortex Search architecture
+-- RAG Architecture with Cortex Search
 use test.public;
 
 WITH search AS (
@@ -27,4 +27,11 @@ prompt AS (
         Answer: 
         $$ AS p
     FROM search)
-SELECT AI_COMPLETE('mistral-large2', p) as response;
+SELECT AI_COMPLETE('claude-opus-5', p)::STRING as response
+FROM prompt;
+/*
+**CloudBook Pro 14 X7** – a compact 14-inch laptop with an X7 processor and a lightweight 1.2 kg design, described as perfect for mobile workers. Priced at 2,488.
+
+A secondary option is the **TechNova Business X1 Gen12** (2,980), a lightweight business laptop balancing durability and portability with added security features.
+*/
+

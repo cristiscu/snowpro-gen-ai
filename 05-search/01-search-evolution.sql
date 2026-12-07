@@ -26,6 +26,7 @@ INSERT INTO inventory VALUES
         'Appareil 2-en-1 par excellence. Suffisamment polyvalent pour être utilisé aussi bien comme tablette que comme ordinateur portable.'),
     ('VNS-15-CREATOR', 'VisionStudio 15 Creator Edition', 'Laptop', 3298.00,  '2026-10-06',
         'Ordinateur portable haute performance conçu pour les créateurs de contenu. Écran OLED 4K idéal pour la production vidéo. Exécute les logiciels de montage vidéo avec fluidité.');
+SELECT * FROM inventory;
 
 -- =================================================================
 
@@ -39,6 +40,7 @@ SELECT name, description
 FROM inventory
 WHERE description LIKE '%MOBILE%';
 
+-- string functions (also check case sensitivity!)
 SELECT name, description
 FROM inventory
 WHERE CONTAINS(description, 'mobile');
@@ -68,7 +70,7 @@ FROM inventory
 ORDER BY sim DESC
 LIMIT 1;
 
--- with vector-based similarity (but no chuncks!)
+-- with vector-based similarity (but no chunks!)
 WITH cte AS (
     SELECT AI_EMBED('voyage-multilingual-2', 'product made for mobile users') emb)
 SELECT name, description, 
@@ -77,12 +79,12 @@ FROM inventory, cte
 ORDER BY sim DESC
 LIMIT 1;
 
--- with AI_FILTER (semantic matches)
+-- with AI_FILTER (semantic matches) --> no ranking
 SELECT name, description
 FROM inventory
 WHERE AI_FILTER(PROMPT('product made for mobile users {0}', description));
 
--- with AI_COMPLETE
+-- with AI_COMPLETE --> no ranking
 SELECT name, description
 FROM inventory
 WHERE AI_COMPLETE('claude-sonnet-5', 

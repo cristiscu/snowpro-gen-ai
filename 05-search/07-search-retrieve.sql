@@ -20,6 +20,7 @@ FROM TABLE(CORTEX_SEARCH_RETRIEVE(
 CREATE OR REPLACE TEMPORARY TABLE inventory_searches
 AS SELECT 'product made for mobile users' AS q
 UNION ALL SELECT 'refurbished components for PCs';
+SELECT * FROM inventory_searches;
 
 SELECT inv.q, s.*
 FROM inventory_searches AS inv,
