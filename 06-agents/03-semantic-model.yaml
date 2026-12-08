@@ -1,4 +1,4 @@
-name: TPCH_REV_ANALYSIS_2
+name: sv3
 description: Semantic view for revenue analysis
 tables:
   - name: CUSTOMERS
