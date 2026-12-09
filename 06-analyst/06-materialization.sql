@@ -1,0 +1,68 @@
+-- Materialization of Dimensions/Metrics
+-- https://docs.snowflake.com/en/user-guide/views-semantic/materializations
+use test.public;
+
+ALTER SEMANTIC VIEW sv2 SET MAX_STALENESS = '2 hours';
+
+ALTER SEMANTIC VIEW sv2 ADD MATERIALIZATION sv2_mat
+    WAREHOUSE = compute_wh
+AS
+    DIMENSIONS customers.customer_name
+    METRICS orders.order_average_value;
+
+SHOW MATERIALIZATIONS IN SEMANTIC VIEW sv2;
+
+SELECT *
+FROM TABLE(INFORMATION_SCHEMA.SEMANTIC_VIEW_MATERIALIZATION_REFRESH_HISTORY(
+    NAME => 'sv2_mat'
+));
+
+ALTER SEMANTIC VIEW sv2 SUSPEND MATERIALIZATION sv2_mat;
+ALTER SEMANTIC VIEW sv2 RESUME MATERIALIZATION sv2_mat;
+ALTER SEMANTIC VIEW sv2 REFRESH MATERIALIZATION sv2_mat;
+
+ALTER SEMANTIC VIEW sv2 DROP MATERIALIZATION sv2_mat;
+
+-- ==========================================================
+
+CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML('sv2',
+$$
+materializations:
+- name: sv2_mat
+    warehouse: compute_wh
+    dimensions:
+    - table: customers
+        name: customer_name
+    metrics:
+    - table: orders
+        name: order_average_value
+$$);
+
+CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML(
+    'sv2', 'materializations: []');
+    
+-- ===========================================================
+
+ALTER SEMANTIC VIEW sv2 ADD MATERIALIZATION sv2_mat
+    WAREHOUSE = compute_wh
+    REFRESH_MODE = INCREMENTAL
+    IMMUTABLE WHERE (order_date < '2020-01-01')
+    SET LOG_EVENT_LEVEL = 'INFO'
+AS
+    DIMENSIONS customers.customer_name, orders.order_year
+    METRICS orders.order_average_value
+    WHERE (order_year > 2020);
+
+SELECT * FROM SEMANTIC_VIEW(sv2
+    DIMENSIONS customers.customer_name
+    METRICS orders.order_average_value
+    WHERE orders.order_year = 2024);
+
+-- see if a query can use existing materialization
+SELECT SYSTEM$CHECK_SEMANTIC_VIEW_MATERIALIZATION_REWRITE(
+    $$SELECT * FROM SEMANTIC_VIEW(sv2
+        DIMENSIONS customers.customer_name
+        METRICS orders.order_average_value)$$,
+    'sv2',
+    'sv2_mat');
+

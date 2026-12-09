@@ -1,5 +1,5 @@
 -- semantic view from YAML spec
--- https://docs.snowflake.com/en/user-guide/sample-data-tpch
+-- free YAML viewer: https://jsonformatter.org/yaml-viewer
 use test.public;
 
 CALL SYSTEM$CREATE_SEMANTIC_VIEW_FROM_YAML('test.public',
@@ -107,7 +107,6 @@ relationships:
       - left_column: O_CUSTKEY
         right_column: C_CUSTKEY
     relationship_type: many_to_one
-$$,
-TRUE);
+$$);
 
-SELECT SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW('test.public.sv3');
+SELECT SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW('sv3');
