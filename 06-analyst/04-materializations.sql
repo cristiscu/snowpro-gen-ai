@@ -19,8 +19,7 @@ SHOW MATERIALIZATIONS IN SEMANTIC VIEW sv2;
 
 SELECT *
 FROM TABLE(INFORMATION_SCHEMA.SEMANTIC_VIEW_MATERIALIZATION_REFRESH_HISTORY(
-    NAME => 'sv2_mat'
-));
+    NAME => 'sv2_mat'));
 
 ALTER SEMANTIC VIEW sv2 SUSPEND MATERIALIZATION sv2_mat;
 ALTER SEMANTIC VIEW sv2 RESUME MATERIALIZATION sv2_mat;
@@ -32,17 +31,17 @@ ALTER SEMANTIC VIEW sv2 DROP MATERIALIZATION sv2_mat;
 -- materializations from YAML
 
 CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML('sv2',
-$$
-materializations:
-- name: sv2_mat
-    warehouse: compute_wh
-    dimensions:
-    - table: customers
-        name: customer_name
-    metrics:
-    - table: orders
-        name: order_average_value
-$$);
+    $$
+    materializations:
+    - name: sv2_mat
+        warehouse: compute_wh
+        dimensions:
+        - table: customers
+            name: customer_name
+        metrics:
+        - table: orders
+            name: order_average_value
+    $$);
 
 CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML(
     'sv2', 'materializations: []');
