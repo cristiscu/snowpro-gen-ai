@@ -1,6 +1,11 @@
--- Materialization of Dimensions/Metrics
+-- Semantic View Materializations
 -- https://docs.snowflake.com/en/user-guide/views-semantic/materializations
 use test.public;
+
+-- Suggest materializations for my semantic view test.public.sv2
+
+-- ==========================================================
+-- simple materialization
 
 ALTER SEMANTIC VIEW sv2 SET MAX_STALENESS = '2 hours';
 
@@ -24,6 +29,7 @@ ALTER SEMANTIC VIEW sv2 REFRESH MATERIALIZATION sv2_mat;
 ALTER SEMANTIC VIEW sv2 DROP MATERIALIZATION sv2_mat;
 
 -- ==========================================================
+-- materializations from YAML
 
 CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML('sv2',
 $$
@@ -42,6 +48,7 @@ CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML(
     'sv2', 'materializations: []');
     
 -- ===========================================================
+-- complex materialization
 
 ALTER SEMANTIC VIEW sv2 ADD MATERIALIZATION sv2_mat
     WAREHOUSE = compute_wh
@@ -60,9 +67,11 @@ SELECT * FROM SEMANTIC_VIEW(sv2
 
 -- see if a query can use existing materialization
 SELECT SYSTEM$CHECK_SEMANTIC_VIEW_MATERIALIZATION_REWRITE(
-    $$SELECT * FROM SEMANTIC_VIEW(sv2
+    $$
+    SELECT * FROM SEMANTIC_VIEW(sv2
         DIMENSIONS customers.customer_name
-        METRICS orders.order_average_value)$$,
+        METRICS orders.order_average_value)
+    $$,
     'sv2',
     'sv2_mat');
 
