@@ -1,12 +1,22 @@
--- query Semantic Views
+-- Querying Semantic Views
 -- see https://docs.snowflake.com/en/user-guide/views-semantic/querying
 use test.public;
 
 -- ===========================================================
--- with FROM SEMANTIC_VIEW(name, ...)
+-- query tables directly / FROM SEMANTIC_VIEW(...) / FROM semantic_view_name
 
-SELECT * FROM SEMANTIC_VIEW(sv2
+SELECT COUNT(c_custkey)
+FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER;
+
+SELECT *
+FROM SEMANTIC_VIEW(sv2
     METRICS customers.customer_count);
+
+SELECT customers.customer_count
+FROM sv2;
+
+-- ===========================================================
+-- with FROM SEMANTIC_VIEW(name, ...)
 
 SELECT * FROM SEMANTIC_VIEW(sv2
     FACTS orders.count_line_items);
