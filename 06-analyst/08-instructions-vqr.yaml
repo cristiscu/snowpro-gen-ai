@@ -1,4 +1,4 @@
-name: sv3
+name: sv6
 description: Semantic view for revenue analysis
 tables:
   - name: CUSTOMERS
