@@ -33,13 +33,13 @@ ALTER SEMANTIC VIEW sv2 DROP MATERIALIZATION sv2_mat;
 CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML('sv2',
     $$
     materializations:
-    - name: sv2_mat
+        - name: sv2_mat
         warehouse: compute_wh
         dimensions:
-        - table: customers
+           - table: customers
             name: customer_name
         metrics:
-        - table: orders
+           - table: orders
             name: order_average_value
     $$);
 
@@ -51,18 +51,21 @@ CALL SYSTEM$MANAGE_SEMANTIC_VIEW_MATERIALIZATIONS_FROM_YAML(
 
 ALTER SEMANTIC VIEW sv2 ADD MATERIALIZATION sv2_mat
     WAREHOUSE = compute_wh
-    REFRESH_MODE = INCREMENTAL
-    IMMUTABLE WHERE (order_date < '2020-01-01')
-    SET LOG_EVENT_LEVEL = 'INFO'
+    REFRESH_MODE = FULL
+    IMMUTABLE WHERE (customer_name LIKE '%JOHN%')
 AS
     DIMENSIONS customers.customer_name, orders.order_year
     METRICS orders.order_average_value
     WHERE (order_year > 2020);
 
+ALTER SEMANTIC VIEW sv2
+    ALTER MATERIALIZATION sv2_mat
+    SET LOG_EVENT_LEVEL = 'INFO';
+
 SELECT * FROM SEMANTIC_VIEW(sv2
     DIMENSIONS customers.customer_name
     METRICS orders.order_average_value
-    WHERE orders.order_year = 2024);
+    WHERE orders.order_year = 1996);
 
 -- see if a query can use existing materialization
 SELECT SYSTEM$CHECK_SEMANTIC_VIEW_MATERIALIZATION_REWRITE(
